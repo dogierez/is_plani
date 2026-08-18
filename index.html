@@ -3,167 +3,153 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>İş Planı Maliyet Hesaplayıcısı</title>
+    <title>Kompakt İş Planı Hesaplayıcısı</title>
     <style>
-        /* Zifiri karanlık zemin, beyaz metin ve büyük okunaklı fontlar */
         body {
             background-color: #000000;
             color: #FFFFFF;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 24px;
+            font-family: Arial, sans-serif;
+            font-size: 20px;
             margin: 0;
-            padding: 40px 20px;
+            padding: 20px;
         }
 
-        h1, h2, h3 {
-            color: #FFFFFF;
+        h1 {
             text-align: center;
-            margin-bottom: 30px;
+            font-size: 28px;
+            margin-bottom: 20px;
         }
 
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
         }
 
-        .card {
-            background-color: #000000;
-            border: 2px solid #FFFFFF;
-            border-radius: 12px;
-            padding: 30px;
-            margin-bottom: 40px;
+        th, td {
+            border: 1px solid #555555;
+            padding: 10px 15px;
+            text-align: center;
+            vertical-align: middle;
         }
 
-        .cost-section, .sales-section {
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 2px dashed #444444;
+        th {
+            font-size: 22px;
+            background-color: #111111;
         }
 
-        .input-row {
+        .cost-container {
             display: flex;
-            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
             align-items: center;
-            margin-bottom: 15px;
         }
 
-        label {
-            flex: 1;
+        .cost-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 18px;
         }
 
         input {
             background-color: #000000;
             color: #FFFFFF;
-            border: 2px solid #FFFFFF;
-            font-size: 24px;
-            padding: 12px;
-            width: 160px;
+            border: 1px solid #FFFFFF;
+            font-size: 20px;
+            padding: 5px;
+            width: 70px;
             text-align: right;
-            border-radius: 8px;
-            transition: all 0.3s ease;
+            border-radius: 4px;
         }
 
-        /* Hedef bileşenlerin mor ile vurgulanması */
         input:focus {
             outline: none;
             border-color: #9b59b6;
-            color: #9b59b6;
         }
 
+        /* Hedef bileşenler (Sadece Kar ve Toplamlar) mor ile vurgulanıyor */
         .target {
             color: #9b59b6;
             font-weight: bold;
         }
 
         .target-border {
-            border-color: #9b59b6 !important;
+            border: 3px solid #9b59b6;
         }
 
-        .results {
-            background-color: #0a0a0a;
-            padding: 20px;
-            border-radius: 8px;
-        }
-
-        .result-row {
+        .summary-container {
             display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
+            justify-content: space-around;
+            padding: 20px;
+            background-color: #050505;
             font-size: 26px;
-        }
-
-        .summary-card {
-            background-color: #000000;
-            border: 4px solid #9b59b6; /* Mor hedef çerçevesi */
-            border-radius: 12px;
-            padding: 40px;
-            margin-top: 50px;
         }
 
         .note {
             text-align: center;
-            font-size: 18px;
-            color: #888888;
-            margin-top: 30px;
+            font-size: 16px;
+            color: #AAAAAA;
+            margin-top: 15px;
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Deniz Dora - Detaylı Stant İş Planı</h1>
+    <h1>Deniz Dora - Kompakt Stant İş Planı</h1>
     
-    <div id="app">
-        <!-- JavaScript ile içerik buraya yüklenecek -->
+    <table>
+        <thead>
+            <tr>
+                <th>Ürün</th>
+                <th>Alt Maliyet Kalemleri (TL)</th>
+                <th>Birim<br>Maliyet</th>
+                <th>Günlük<br>Satış</th>
+                <th>Satış<br>Fiyatı</th>
+                <th>Aylık<br>Gelir</th>
+                <th>Aylık<br>Gider</th>
+                <th class="target">Aylık Net Kar</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+            <!-- JS ile doldurulacak -->
+        </tbody>
+    </table>
+
+    <div class="summary-container target-border">
+        <div>Toplam Gelir: <span id="total-income">0</span> TL</div>
+        <div>Toplam Gider: <span id="total-expense">0</span> TL</div>
+        <div class="target">GENEL NET KAR: <span id="total-profit">0</span> TL</div>
     </div>
-    
-    <div class="note">
-        * Hesaplamalar, girilen günlük satış adetlerinin 30 gün boyunca düzenli yapılacağı varsayılarak aylık olarak gösterilmektedir.
-    </div>
-</div>
+
+    <div class="note">* Tüm gelir, gider ve kar hesaplamaları 30 gün üzerinden (aylık) yapılmaktadır.</div>
 
 <script>
-    // Alt maliyet kalemleriyle birlikte güncellenmiş veri yapısı
-    const initialData = [
+    const productData = [
         {
             name: "Ayran",
-            costs: [
-                { name: "Su", value: 5 },
-                { name: "Yoğurt", value: 5 }
-            ],
             dailySales: 10,
-            price: 25
+            price: 25,
+            costs: [ { name: "Su", value: 5 }, { name: "Yoğurt", value: 5 } ]
         },
         {
             name: "Limonata",
-            costs: [
-                { name: "Limon", value: 8 },
-                { name: "Şeker", value: 2 },
-                { name: "Su", value: 2.5 },
-                { name: "İşçilik", value: 0 }
-            ],
             dailySales: 15,
-            price: 25
+            price: 25,
+            costs: [ { name: "Limon", value: 8 }, { name: "Şeker", value: 2 }, { name: "Su", value: 2.5 } ]
         },
         {
             name: "Gözleme",
-            costs: [
-                { name: "Un", value: 15 },
-                { name: "İç Malzemesi (Kaşar vb.)", value: 30 },
-                { name: "Elektrik", value: 10 },
-                { name: "İşçilik", value: 10 }
-            ],
             dailySales: 15,
-            price: 130
+            price: 130,
+            costs: [ { name: "Un", value: 15 }, { name: "İç Malz.", value: 30 }, { name: "Elektrik", value: 10 }, { name: "İşçilik", value: 10 } ]
         },
         {
             name: "Çanta",
-            costs: [
-                { name: "Örgü İpi / Ham Madde", value: 100 },
-                { name: "El İşçiliği", value: 100 }
-            ],
             dailySales: 2,
-            price: 600
+            price: 600,
+            costs: [ { name: "İp/Ham Madde", value: 100 }, { name: "İşçilik", value: 100 } ]
         }
     ];
 
@@ -171,139 +157,76 @@
         return amount.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
-    // Uygulama arayüzünü oluşturan fonksiyon
-    function init() {
-        const app = document.getElementById('app');
+    function renderTable() {
+        const tbody = document.getElementById('table-body');
         let html = '';
 
-        initialData.forEach((product, pIndex) => {
-            let costsHtml = '';
-            
-            // Her ürünün maliyet kalemleri için satırları oluştur
+        productData.forEach((product, pIndex) => {
+            let costsHtml = '<div class="cost-container">';
             product.costs.forEach((cost, cIndex) => {
                 costsHtml += `
-                    <div class="input-row">
-                        <label>${cost.name} Maliyeti (TL):</label>
+                    <div class="cost-item">
+                        ${cost.name}: 
                         <input type="number" step="0.5" min="0" id="cost-${pIndex}-${cIndex}" value="${cost.value}" oninput="calculate()">
-                    </div>
-                `;
+                    </div>`;
             });
+            costsHtml += '</div>';
 
             html += `
-                <div class="card">
-                    <h2>${product.name}</h2>
-                    
-                    <div class="cost-section">
-                        <h3>Maliyet Kalemleri</h3>
-                        ${costsHtml}
-                        <div class="input-row" style="margin-top: 25px;">
-                            <span>Toplam Birim Maliyet:</span>
-                            <span id="unit-cost-${pIndex}" class="target">0.00 TL</span>
-                        </div>
-                    </div>
-                    
-                    <div class="sales-section">
-                        <h3>Satış Hedefleri</h3>
-                        <div class="input-row">
-                            <label>Günlük Satış (Adet):</label>
-                            <input type="number" min="0" id="sales-${pIndex}" value="${product.dailySales}" oninput="calculate()">
-                        </div>
-                        <div class="input-row">
-                            <label>Satış Fiyatı (TL):</label>
-                            <input type="number" step="0.5" min="0" id="price-${pIndex}" value="${product.price}" oninput="calculate()">
-                        </div>
-                    </div>
-                    
-                    <div class="results">
-                        <div class="result-row">
-                            <span>Aylık Toplam Gelir:</span> 
-                            <span id="income-${pIndex}">0 TL</span>
-                        </div>
-                        <div class="result-row">
-                            <span>Aylık Toplam Gider:</span> 
-                            <span id="expense-${pIndex}">0 TL</span>
-                        </div>
-                        <div class="result-row target">
-                            <span>Aylık Net Kar:</span> 
-                            <span id="profit-${pIndex}">0 TL</span>
-                        </div>
-                    </div>
-                </div>
+                <tr>
+                    <td><strong>${product.name}</strong></td>
+                    <td>${costsHtml}</td>
+                    <td id="unit-cost-${pIndex}">0 TL</td>
+                    <td><input type="number" min="0" id="sales-${pIndex}" value="${product.dailySales}" oninput="calculate()"></td>
+                    <td><input type="number" step="0.5" min="0" id="price-${pIndex}" value="${product.price}" oninput="calculate()"></td>
+                    <td id="income-${pIndex}">0 TL</td>
+                    <td id="expense-${pIndex}">0 TL</td>
+                    <td class="target" id="profit-${pIndex}">0 TL</td>
+                </tr>
             `;
         });
 
-        // Genel Toplam Kartı
-        html += `
-            <div class="summary-card target-border">
-                <h2 class="target">GENEL AYLIK ÖZET</h2>
-                <div class="result-row" style="font-size: 30px; margin-top: 40px;">
-                    <span>Tüm Ürünlerin Geliri:</span> 
-                    <span id="total-income">0 TL</span>
-                </div>
-                <div class="result-row" style="font-size: 30px;">
-                    <span>Tüm Ürünlerin Gideri:</span> 
-                    <span id="total-expense">0 TL</span>
-                </div>
-                <div class="result-row target" style="font-size: 40px; margin-top: 40px; border-top: 2px solid #9b59b6; padding-top: 20px;">
-                    <span>TOPLAM NET KAR:</span> 
-                    <span id="total-profit">0 TL</span>
-                </div>
-            </div>
-        `;
-
-        app.innerHTML = html;
-        calculate(); // Değerleri kutulara doldurmak için ilk hesaplamayı tetikle
+        tbody.innerHTML = html;
+        calculate();
     }
 
-    // Girdiler her değiştiğinde arka planda matematiği yapan fonksiyon
     function calculate() {
         let totalIncome = 0;
         let totalExpense = 0;
         let totalProfit = 0;
 
-        initialData.forEach((product, pIndex) => {
+        productData.forEach((product, pIndex) => {
             let unitCost = 0;
             
-            // Alt maliyetleri topla
             product.costs.forEach((cost, cIndex) => {
                 const input = document.getElementById(`cost-${pIndex}-${cIndex}`);
-                const val = parseFloat(input.value) || 0;
-                unitCost += val;
+                unitCost += parseFloat(input.value) || 0;
             });
 
-            // Ekrana birim maliyeti yazdır
-            document.getElementById(`unit-cost-${pIndex}`).textContent = formatMoney(unitCost) + " TL";
+            document.getElementById(`unit-cost-${pIndex}`).textContent = formatMoney(unitCost);
 
-            // Satış ve fiyat bilgilerini çek
-            const salesInput = document.getElementById(`sales-${pIndex}`);
-            const priceInput = document.getElementById(`price-${pIndex}`);
-            const sales = parseFloat(salesInput.value) || 0;
-            const price = parseFloat(priceInput.value) || 0;
+            const sales = parseFloat(document.getElementById(`sales-${pIndex}`).value) || 0;
+            const price = parseFloat(document.getElementById(`price-${pIndex}`).value) || 0;
 
-            // 30 günlük formüller
-            const income = sales * price * 30;
-            const expense = sales * unitCost * 30;
-            const profit = income - expense;
+            const monthlyIncome = sales * price * 30;
+            const monthlyExpense = sales * unitCost * 30;
+            const monthlyProfit = monthlyIncome - monthlyExpense;
 
-            // Ürün kartındaki sonuçları güncelle
-            document.getElementById(`income-${pIndex}`).textContent = formatMoney(income) + " TL";
-            document.getElementById(`expense-${pIndex}`).textContent = formatMoney(expense) + " TL";
-            document.getElementById(`profit-${pIndex}`).textContent = formatMoney(profit) + " TL";
+            document.getElementById(`income-${pIndex}`).textContent = formatMoney(monthlyIncome);
+            document.getElementById(`expense-${pIndex}`).textContent = formatMoney(monthlyExpense);
+            document.getElementById(`profit-${pIndex}`).textContent = formatMoney(monthlyProfit);
 
-            // Genel toplamlara ekle
-            totalIncome += income;
-            totalExpense += expense;
-            totalProfit += profit;
+            totalIncome += monthlyIncome;
+            totalExpense += monthlyExpense;
+            totalProfit += monthlyProfit;
         });
 
-        // Ekrana genel özet tablosunu yazdır
-        document.getElementById('total-income').textContent = formatMoney(totalIncome) + " TL";
-        document.getElementById('total-expense').textContent = formatMoney(totalExpense) + " TL";
-        document.getElementById('total-profit').textContent = formatMoney(totalProfit) + " TL";
+        document.getElementById('total-income').textContent = formatMoney(totalIncome);
+        document.getElementById('total-expense').textContent = formatMoney(totalExpense);
+        document.getElementById('total-profit').textContent = formatMoney(totalProfit);
     }
 
-    // Sayfa hazır olduğunda çalıştır
-    window.onload = init;
+    window.onload = renderTable;
 </script>
 
 </body>
